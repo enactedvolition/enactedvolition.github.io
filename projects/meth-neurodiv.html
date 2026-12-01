@@ -3,66 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Methamphetamine Neurodivergent Networks — Interactive · Enacted Volition</title>
+<title>Methamphetamine Neurodivergent Model · Enacted Volition</title>
 <link rel="stylesheet" href="/assets/fiber.css">
-<link rel="stylesheet" href="/assets/site.css">
 <style>
-  body { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
-  header { margin-bottom: 2rem; }
-  h1 { font-size: 1.75rem; margin: 0 0 0.5rem; }
-  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0; }
-  label { font-size: 0.9rem; color: var(--muted); }
-  input[type=range], select { width: 100%; margin-top: 0.25rem; }
-  #plot { width: 100%; height: 440px; margin: 1.5rem 0; }
-  .moire { border-radius: var(--radius-8); }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); overflow: hidden; }
+  body { display: flex; font-family: var(--font-body); }
+  #main { flex: 1; position: relative; }
+  #plot { width: 100%; height: 100%; }
+  #panel {
+    width: 320px;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    padding: 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  h1 { font-size: 1.1rem; margin: 0 0 0.25rem; font-family: var(--font-display); }
+  .sub { color: var(--muted); font-size: 0.82rem; margin: 0; }
+  label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+  input[type=range], select {
+    width: 100%; margin-top: 0.35rem;
+    background: var(--bg); color: var(--fg);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 0.35rem 0.5rem;
+  }
+  .hint { font-size: 0.75rem; color: var(--faint); margin-top: 0.2rem; line-height: 1.3; }
+  .footer { margin-top: auto; font-size: 0.75rem; color: var(--faint); }
+  a { color: var(--accent); }
+  @media (max-width: 720px) {
+    body { flex-direction: column; }
+    #panel { width: 100%; border-left: none; border-top: 1px solid var(--line); max-height: 40vh; }
+  }
 </style>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
-<header>
-  <h1>Interactive Methamphetamine Neurodivergent Model</h1>
-  <p class="muted">Base Campbell 2026 hierarchical ODEs + five extensions · run perturbations live</p>
-</header>
-
-<section class="metric moire">
-  <h2>Perturbation controls</h2>
-  <div class="controls">
-    <div>
-      <label>Architecture</label>
-      <select id="arch">
-        <option value="adhd-i">ADHD-Inattentive</option>
-        <option value="nt" selected>Neurotypical</option>
-        <option value="adhd-c">ADHD-Combined</option>
-        <option value="autism">Autism / 2e</option>
-        <option value="female">Female baseline</option>
-      </select>
-    </div>
-    <div>
-      <label>METH dose (µM peak): <span id="doseVal">6</span></label>
-      <input type="range" id="dose" min="0" max="20" step="0.5" value="6">
-    </div>
-    <div>
-      <label>Sleep restoration: <span id="sleepVal">0</span></label>
-      <input type="range" id="sleep" min="0" max="1" step="0.1" value="0">
-    </div>
-    <div>
-      <label>Cooling: <span id="coolVal">0</span></label>
-      <input type="range" id="cool" min="0" max="1" step="0.1" value="0">
-    </div>
-    <div>
-      <label>VMAT2-sparing: <span id="vmatVal">0</span></label>
-      <input type="range" id="vmat" min="0" max="1" step="0.1" value="0">
-    </div>
-  </div>
+<div id="main">
   <div id="plot"></div>
-  <p class="muted">Closed-loop Euler integration (0.05 h steps). Traces: cytoplasmic DA, scaled ΔT, LC gain, drug value.</p>
-</section>
+</div>
+<aside id="panel">
+  <div>
+    <h1>Methamphetamine Model</h1>
+    <p class="sub">Closed-loop ODE explorer · Campbell 2026 + extensions</p>
+  </div>
 
-<section class="metric">
-  <h2>Model</h2>
-  <p>Hierarchical ODEs coupling DA terminal kinetics (drug-class-specific VMAT2 reverse transport), temperature-gated cytoplasmic DA auto-oxidation, LC-NE gain, and ANCCR reinforcement learning. Architectures parameterized from empirical ranges. Extensions implemented client-side.</p>
-  <p><a href="https://zenodo.org/records/19625787">Original preprint (Zenodo)</a> · <a href="/">Enacted Volition</a></p>
-</section>
+  <div>
+    <label>Architecture</label>
+    <select id="arch">
+      <option value="adhd-i">ADHD-Inattentive</option>
+      <option value="nt" selected>Neurotypical</option>
+      <option value="adhd-c">ADHD-Combined</option>
+      <option value="autism">Autism / 2e</option>
+      <option value="female">Female baseline</option>
+    </select>
+    <div class="hint">Sets baseline DAT, LC-NE gain, and α2 autoreceptor strength.</div>
+  </div>
+
+  <div>
+    <label>METH peak <span id="doseVal">6 µM</span></label>
+    <input type="range" id="dose" min="0" max="20" step="0.5" value="6">
+    <div class="hint">Peak extracellular concentration. Drives reverse transport and temperature rise.</div>
+  </div>
+
+  <div>
+    <label>Sleep restoration <span id="sleepVal">0</span></label>
+    <input type="range" id="sleep" min="0" max="1" step="0.05" value="0">
+    <div class="hint">0–1 intervention strength. Increases DAT efficiency → faster cytoplasmic DA clearance.</div>
+  </div>
+
+  <div>
+    <label>Cooling <span id="coolVal">0</span></label>
+    <input type="range" id="cool" min="0" max="1" step="0.05" value="0">
+    <div class="hint">0–1 strength of temperature-lowering intervention. Reduces auto-oxidation risk.</div>
+  </div>
+
+  <div>
+    <label>VMAT2-sparing <span id="vmatVal">0</span></label>
+    <input type="range" id="vmat" min="0" max="1" step="0.05" value="0">
+    <div class="hint">0–1 fraction of reverse transport blocked. Reduces cytoplasmic DA influx.</div>
+  </div>
+
+  <div class="footer">
+    Traces: cytoplasmic DA · ΔT (scaled) · LC gain · drug value<br>
+    Euler 0.05 h · <a href="https://zenodo.org/records/19625787">preprint</a> · <a href="/">home</a>
+  </div>
+</aside>
 
 <script>
 const archParams = {
@@ -81,9 +108,7 @@ function simulate() {
   const vmat = parseFloat(document.getElementById('vmat').value);
   const p = archParams[arch];
 
-  const dt = 0.05;
-  const T = 10;
-  const n = Math.floor(T / dt);
+  const dt = 0.05, T = 10, n = Math.floor(T / dt);
   const t = [], cyto = [], temp = [], lc = [], value = [];
   let c = 0.5, Te = 37.0, L = p.lc * 0.4, v = 0.0;
 
@@ -97,53 +122,44 @@ function simulate() {
     const d_L = 0.7 * meth * (p.lc / 2.2) - 0.35 * (Te - 37) - 0.25 * L;
     const d_v = 0.18 * c * (1 + 0.25 * (Te - 37)) * (1 + 0.3 * L) - 0.06 * v;
 
-    t.push(time);
-    cyto.push(c);
-    temp.push(Te);
-    lc.push(L);
-    value.push(v);
-
-    c += d_c * dt;
-    Te += d_T * dt;
-    L += d_L * dt;
-    v += d_v * dt;
-    c = Math.max(0, c);
-    Te = Math.max(36, Math.min(43, Te));
-    L = Math.max(0, L);
-    v = Math.max(0, v);
+    t.push(time); cyto.push(c); temp.push(Te); lc.push(L); value.push(v);
+    c += d_c * dt; Te += d_T * dt; L += d_L * dt; v += d_v * dt;
+    c = Math.max(0, c); Te = Math.max(36, Math.min(43, Te)); L = Math.max(0, L); v = Math.max(0, v);
   }
   return {t, cyto, temp, lc, value};
 }
 
 function update() {
-  document.getElementById('doseVal').textContent = document.getElementById('dose').value;
+  document.getElementById('doseVal').textContent = document.getElementById('dose').value + ' µM';
   document.getElementById('sleepVal').textContent = document.getElementById('sleep').value;
   document.getElementById('coolVal').textContent = document.getElementById('cool').value;
   document.getElementById('vmatVal').textContent = document.getElementById('vmat').value;
 
   const s = simulate();
   const traces = [
-    {x: s.t, y: s.cyto, name: 'Cytoplasmic DA', line: {color: '#60a5fa'}},
-    {x: s.t, y: s.temp.map(T => (T-37)*0.8), name: 'ΔT (scaled)', line: {color: '#fb923c'}},
-    {x: s.t, y: s.lc, name: 'LC gain', line: {color: '#a78bfa'}},
-    {x: s.t, y: s.value, name: 'Drug value', line: {color: '#f87171'}}
+    {x: s.t, y: s.cyto, name: 'Cytoplasmic DA', line: {color: '#60a5fa', width: 2}},
+    {x: s.t, y: s.temp.map(T => (T-37)*0.8), name: 'ΔT (scaled)', line: {color: '#fb923c', width: 2}},
+    {x: s.t, y: s.lc, name: 'LC gain', line: {color: '#a78bfa', width: 2}},
+    {x: s.t, y: s.value, name: 'Drug value', line: {color: '#f87171', width: 2}}
   ];
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'IBM Plex Sans', color: getComputedStyle(document.body).color},
-    margin: {t: 20, r: 20, b: 50, l: 50},
-    legend: {orientation: 'h', y: -0.18},
-    xaxis: {title: 'Time (h)', gridcolor: 'rgba(128,128,128,0.15)'},
-    yaxis: {title: 'Relative units', gridcolor: 'rgba(128,128,128,0.15)'}
+    margin: {t: 30, r: 20, b: 50, l: 55},
+    legend: {orientation: 'h', y: 1.05, x: 0.5, xanchor: 'center'},
+    xaxis: {title: 'Time (h)', gridcolor: 'rgba(128,128,128,0.12)', zeroline: false},
+    yaxis: {title: 'Relative units', gridcolor: 'rgba(128,128,128,0.12)', zeroline: false},
+    hovermode: 'x unified'
   };
-  Plotly.newPlot('plot', traces, layout, {responsive: true, displayModeBar: false});
+  Plotly.react('plot', traces, layout, {responsive: true, displayModeBar: false});
 }
 
 ['arch','dose','sleep','cool','vmat'].forEach(id => {
   document.getElementById(id).addEventListener('input', update);
 });
 update();
+window.addEventListener('resize', () => Plotly.Plots.resize('plot'));
 </script>
 </body>
 </html>
