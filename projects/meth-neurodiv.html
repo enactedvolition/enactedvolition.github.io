@@ -3,56 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Methamphetamine Terminal Dynamics · Enacted Volition</title>
+<title>METH Terminal Dynamics · Enacted Volition</title>
 <link rel="stylesheet" href="/assets/fiber.css">
 <style>
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); }
   body { display: flex; font-family: var(--font-body); }
-  #main { flex: 1; position: relative; min-height: 100vh; }
-  #plot { width: 100%; height: 100%; }
+  #main { flex: 1; position: relative; min-height: 100vh; display: flex; flex-direction: column; }
+  #metrics {
+    display: flex; gap: 1.5rem; padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--line); background: var(--panel);
+    font-size: 0.78rem;
+  }
+  .metric { display: flex; flex-direction: column; }
+  .metric .label { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric .value { font-family: var(--font-display); font-size: 1.05rem; margin-top: 0.1rem; }
+  .metric .value.risk-low { color: #4ade80; }
+  .metric .value.risk-med { color: #facc15; }
+  .metric .value.risk-high { color: #f87171; }
+  #plot { flex: 1; }
   #panel {
-    width: 420px;
+    width: 400px;
     background: var(--panel);
     border-left: 1px solid var(--line);
     padding: 1.25rem;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.85rem;
   }
-  h1 { font-size: 1.15rem; margin: 0 0 0.2rem; font-family: var(--font-display); }
-  .sub { color: var(--muted); font-size: 0.78rem; margin: 0; }
-  label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+  h1 { font-size: 1.2rem; margin: 0; font-family: var(--font-display); letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 0.75rem; margin: 0.15rem 0 0; }
+  label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
   input[type=range], select {
-    width: 100%; margin-top: 0.25rem;
+    width: 100%; margin-top: 0.2rem;
     background: var(--bg); color: var(--fg);
     border: 1px solid var(--line); border-radius: 4px;
-    padding: 0.28rem 0.4rem;
+    padding: 0.3rem 0.45rem;
   }
-  .hint { font-size: 0.7rem; color: var(--faint); margin-top: 0.12rem; line-height: 1.35; }
-  .eq { font-family: ui-monospace, monospace; font-size: 0.7rem; background: var(--bg); padding: 0.35rem; border-radius: 4px; color: var(--muted); }
-  details { font-size: 0.75rem; }
-  summary { cursor: pointer; color: var(--accent); }
-  .refs { font-size: 0.68rem; line-height: 1.35; }
-  .refs p { margin: 0.25rem 0; }
-  .footer { margin-top: auto; font-size: 0.68rem; color: var(--faint); }
+  input[type=range] { accent-color: var(--accent); }
+  .hint { font-size: 0.68rem; color: var(--faint); margin-top: 0.1rem; line-height: 1.35; }
+  .eq { font-family: ui-monospace, monospace; font-size: 0.68rem; background: var(--bg); padding: 0.4rem; border-radius: 4px; color: var(--muted); }
+  details { font-size: 0.74rem; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+  .refs { font-size: 0.65rem; line-height: 1.4; }
+  .refs p { margin: 0.2rem 0; }
+  .footer { margin-top: auto; font-size: 0.65rem; color: var(--faint); }
   a { color: var(--accent); }
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     body { flex-direction: column; }
-    #panel { width: 100%; border-left: none; border-top: 1px solid var(--line); }
-    #main { height: 50vh; }
+    #panel { width: 100%; border-left: none; border-top: 1px solid var(--line); max-height: 45vh; }
+    #main { height: 55vh; }
   }
 </style>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
 <div id="main">
+  <div id="metrics">
+    <div class="metric"><span class="label">Peak cyto DA</span><span class="value" id="mPeak">—</span></div>
+    <div class="metric"><span class="label">Max ΔT</span><span class="value" id="mTemp">—</span></div>
+    <div class="metric"><span class="label">Risk index</span><span class="value" id="mRisk">—</span></div>
+    <div class="metric"><span class="label">Architecture</span><span class="value" id="mArch">—</span></div>
+  </div>
   <div id="plot"></div>
 </div>
 <aside id="panel">
   <div>
     <h1>METH terminal dynamics</h1>
-    <p class="sub">DAT as the critical terminus · cytoplasmic DA · temperature · LC-NE</p>
+    <p class="sub">DAT as obligatory terminus · closed-loop ODE explorer</p>
   </div>
 
   <div>
@@ -64,44 +82,42 @@
       <option value="autism">Autism / 2e</option>
       <option value="female">Female baseline</option>
     </select>
-    <div class="hint">Relative DAT surface density, LC excitability, α2 gain. DAT is obligatory for striatal DA terminal toxicity (Fumagalli et al. 1998).</div>
+    <div class="hint">Relative DAT density, LC excitability, α2 gain. DAT is required for striatal terminal toxicity.</div>
   </div>
 
   <div>
     <label>METH peak <span id="doseVal">6 µM</span></label>
     <input type="range" id="dose" min="0" max="20" step="0.5" value="6">
-    <div class="hint">Peak extracellular concentration. METH is a DAT substrate; entry and subsequent reverse DA transport both require functional DAT.</div>
+    <div class="hint">Peak extracellular METH. Substrate for DAT; drives reverse transport after VMAT2 reverse flux.</div>
   </div>
 
   <div>
     <label>Sleep restoration <span id="sleepVal">0</span></label>
     <input type="range" id="sleep" min="0" max="1" step="0.05" value="0">
-    <div class="hint">0–1. Increases effective DAT-mediated clearance of residual cytoplasmic DA after the acute reverse-transport phase.</div>
+    <div class="hint">Increases effective DAT clearance of residual cytoplasmic DA.</div>
   </div>
 
   <div>
     <label>Cooling <span id="coolVal">0</span></label>
     <input type="range" id="cool" min="0" max="1" step="0.05" value="0">
-    <div class="hint">0–1. Heat removal. Core temperature ≥40 °C tracks striatal DA loss (Bowyer et al. 1994, r = −0.77). Rapid cooling is Class-level clinical priority for severe hyperthermia.</div>
+    <div class="hint">Heat removal. Core T ≥40 °C strongly tracks residual striatal DA loss.</div>
   </div>
 
   <div>
     <label>VMAT2-sparing <span id="vmatVal">0</span></label>
     <input type="range" id="vmat" min="0" max="1" step="0.05" value="0">
-    <div class="hint">0–1. Reduces VMAT2 reverse flux. Elevated VMAT2 capacity protects terminals without increasing reward (Lohr et al. 2015).</div>
+    <div class="hint">Fraction of reverse-transport flux reduced. Higher vesicular capacity is protective.</div>
   </div>
 
   <details open>
     <summary>DAT as the terminus</summary>
     <div class="hint">
-      DAT is the obligatory plasma-membrane gateway for METH-induced striatal DA terminal toxicity. Mice lacking DAT show no significant striatal DA depletion, GFAP upregulation, or free-radical increase after high-dose METH regimens that destroy terminals in wild-type animals (Fumagalli et al., J Neurosci 1998).<br><br>
-      Mechanistically, DAT performs two linked roles: (1) substrate-mediated entry of METH into the terminal, and (2) reverse transport of the elevated cytoplasmic DA pool that results from VMAT2 reverse transport and proton-gradient collapse. Temperature further amplifies both processes; DAT-mediated DA and METH accumulation increases with temperature in the 34–40 °C range (Xie et al., J Neurosci 2000).<br><br>
-      Clinical implication: interventions that reduce DAT-dependent reverse flux (lower peak exposure, preserved membrane potential after sleep, lower temperature) or that limit the cytoplasmic DA load feeding reverse transport (VMAT2 integrity, cooling) map directly onto the observed protection. Architecture parameters that lower effective DAT density or raise the reverse-driving forces (LC/α2 ratio) therefore shift vulnerability.
+      DAT is the obligatory plasma-membrane gateway. Mice lacking DAT show no significant striatal DA depletion or free-radical increase after regimens that destroy terminals in wild-type animals (Fumagalli et al. 1998). DAT mediates both METH entry and reverse transport of the elevated cytoplasmic DA pool produced by VMAT2 reverse flux and proton-gradient collapse. Temperature amplifies DAT function and intracellular METH accumulation in the 34–40 °C range (Xie et al. 2000).
     </div>
   </details>
 
   <details>
-    <summary>Equations (simplified closed loop)</summary>
+    <summary>Equations</summary>
     <div class="eq">
       meth(t) = dose · e<sup>−t/2.5</sup><br>
       DAT_eff = 1 + 0.45·sleep<br>
@@ -111,46 +127,38 @@
       Ḷ = 0.7·meth·(LC/2.2) − 0.35·(T−37) − 0.25·L<br>
       v̇ = 0.18·c·(1+0.25·(T−37))·(1+0.3·L) − 0.06·v
     </div>
-    <div class="hint">Euler 0.05 h. Reverse term is the DAT-dependent cytoplasmic load. Clearance term is DAT-mediated. Temperature dependence is explicit.</div>
   </details>
 
   <details>
-    <summary>Clinical-grade harm reduction notes</summary>
+    <summary>Clinical notes</summary>
     <div class="hint">
-      <strong>Hyperthermia is the primary modifiable driver of terminal loss.</strong> Mean and maximal core temperature correlate with residual striatal DA three days later (Bowyer et al., JPET 1994, r = −0.77). Temperatures sustained above ~40–41 °C are associated with irreversible terminal damage and elevated mortality. Clinical management prioritizes rapid reduction of core temperature below 38–39 °C: remove clothing, evaporative cooling (mist + fan), ice packs to neck/axillae/groin, and, where available and indicated, cold-water immersion or cooled IV fluids. Agitation increases heat production; benzodiazepines are first-line for severe agitation and also reduce muscular heat generation. Physical restraint without sedation increases risk.<br><br>
-      <strong>DAT-dependent reverse transport is the terminal mechanism.</strong> Because DAT is required for both METH entry and DA efflux (Fumagalli et al. 1998), anything that lowers peak extracellular METH, preserves DAT membrane potential and trafficking (sleep/recovery), or reduces the cytoplasmic DA available for reverse transport (intact VMAT2, lower temperature) reduces the toxic load. Avoid redosing while residual cytoplasmic DA and temperature remain elevated.<br><br>
-      <strong>Architecture and environment modulate the same pathways.</strong> Higher LC drive or weaker α2 feedback increases reverse flux and temperature rise for a given dose. Lower baseline DAT density slows clearance. Ambient heat, dehydration, and concurrent hyperthermic agents (other stimulants, vigorous activity in heat) amplify the temperature term. VMAT2 overexpression is protective independent of reward (Lohr et al. 2015).<br><br>
-      These notes map model levers onto established clinical and experimental findings. They are not a substitute for emergency medical care. Severe agitation, temperature ≥39–40 °C, chest pain, seizures, or altered consciousness require immediate professional intervention.
+      Hyperthermia is the primary modifiable driver of terminal loss (Bowyer et al. 1994, r = −0.77). Rapid cooling to <38–39 °C is standard: clothing removal, evaporative cooling, ice packs to neck/axillae/groin. Benzodiazepines are first-line for agitation and reduce heat production. DAT-dependent reverse transport is the terminal mechanism; lower peak exposure, sleep-mediated recovery, and preserved VMAT2 reduce the load. Severe temperature elevation, chest pain, seizures, or altered consciousness require emergency care. Educational model only.
     </div>
   </details>
 
   <details>
     <summary>References</summary>
     <div class="refs">
-      <p>Fumagalli F, Gainetdinov RR, Valenzano KJ, Caron MG. Role of dopamine transporter in methamphetamine-induced neurotoxicity: evidence from mice lacking the transporter. J Neurosci. 1998;18(13):4861–4869.</p>
-      <p>Bowyer JF, Davies DL, Schmued L, et al. Further studies of the role of hyperthermia in methamphetamine neurotoxicity. J Pharmacol Exp Ther. 1994;268(3):1571–1580.</p>
-      <p>Xie T, McCann UD, Kim S, Yuan J, Ricaurte GA. Effect of temperature on dopamine transporter function and intracellular accumulation of methamphetamine. J Neurosci. 2000;20(20):7838–7845.</p>
-      <p>Lohr KM, Stout KA, Dunn AR, et al. Increased vesicular monoamine transporter 2 (VMAT2; Slc18a2) protects against methamphetamine toxicity. ACS Chem Neurosci. 2015;6(5):790–799.</p>
-      <p>Sulzer D, Sonders MS, Poulsen NW, Galli A. Mechanisms of neurotransmitter release by amphetamines: a review. Prog Neurobiol. 2005;75(6):406–433.</p>
-      <p>Volz TJ, Hanson GR, Fleckenstein AE. The role of the plasmalemmal dopamine and vesicular monoamine transporters in methamphetamine-induced dopaminergic deficits. J Neurochem. 2007;101(4):883–888.</p>
-      <p>Matsumoto RR, et al. Methamphetamine-induced toxicity: an updated review on issues related to hyperthermia. Pharmacol Ther. 2014;144(1):28–40.</p>
+      <p>Fumagalli F et al. J Neurosci. 1998;18:4861–4869.</p>
+      <p>Bowyer JF et al. J Pharmacol Exp Ther. 1994;268:1571–1580.</p>
+      <p>Xie T et al. J Neurosci. 2000;20:7838–7845.</p>
+      <p>Lohr KM et al. ACS Chem Neurosci. 2015;6:790–799.</p>
+      <p>Sulzer D et al. Prog Neurobiol. 2005;75:406–433.</p>
     </div>
   </details>
 
   <div class="footer">
-    Traces: cytoplasmic DA · ΔT (scaled) · LC gain · drug value<br>
-    <a href="https://zenodo.org/records/19625787">Campbell 2026 preprint</a> · <a href="/">home</a><br>
-    Educational model. Not a substitute for clinical care.
+    <a href="https://zenodo.org/records/19625787">Campbell 2026</a> · <a href="/">home</a>
   </div>
 </aside>
 
 <script>
 const archParams = {
-  'adhd-i':  {dat: 3.6, lc: 1.2, a2: 1.0},
-  'nt':      {dat: 4.0, lc: 2.2, a2: 1.0},
-  'adhd-c':  {dat: 3.4, lc: 3.5, a2: 0.55},
-  'autism':  {dat: 3.7, lc: 3.2, a2: 0.7},
-  'female':  {dat: 4.3, lc: 2.0, a2: 1.1}
+  'adhd-i':  {dat: 3.6, lc: 1.2, a2: 1.0, label: 'ADHD-I'},
+  'nt':      {dat: 4.0, lc: 2.2, a2: 1.0, label: 'NT'},
+  'adhd-c':  {dat: 3.4, lc: 3.5, a2: 0.55, label: 'ADHD-C'},
+  'autism':  {dat: 3.7, lc: 3.2, a2: 0.7, label: 'Autism/2e'},
+  'female':  {dat: 4.3, lc: 2.0, a2: 1.1, label: 'Female'}
 };
 
 function simulate() {
@@ -179,7 +187,7 @@ function simulate() {
     c += d_c * dt; Te += d_T * dt; L += d_L * dt; v += d_v * dt;
     c = Math.max(0, c); Te = Math.max(36, Math.min(43, Te)); L = Math.max(0, L); v = Math.max(0, v);
   }
-  return {t, cyto, temp, lc, value};
+  return {t, cyto, temp, lc, value, arch: p.label};
 }
 
 function update() {
@@ -189,20 +197,31 @@ function update() {
   document.getElementById('vmatVal').textContent = document.getElementById('vmat').value;
 
   const s = simulate();
+  const peak = Math.max(...s.cyto);
+  const maxDT = Math.max(...s.temp.map(T => T - 37));
+  const risk = Math.min(1, (peak * 0.4 + maxDT * 0.35 + s.value[s.value.length-1] * 0.25));
+
+  document.getElementById('mPeak').textContent = peak.toFixed(2);
+  document.getElementById('mTemp').textContent = maxDT.toFixed(1) + ' °C';
+  const riskEl = document.getElementById('mRisk');
+  riskEl.textContent = risk.toFixed(2);
+  riskEl.className = 'value ' + (risk < 0.35 ? 'risk-low' : risk < 0.65 ? 'risk-med' : 'risk-high');
+  document.getElementById('mArch').textContent = s.arch;
+
   const traces = [
-    {x: s.t, y: s.cyto, name: 'Cytoplasmic DA', line: {color: '#60a5fa', width: 2}},
-    {x: s.t, y: s.temp.map(T => (T-37)*0.8), name: 'ΔT (scaled)', line: {color: '#fb923c', width: 2}},
-    {x: s.t, y: s.lc, name: 'LC gain', line: {color: '#a78bfa', width: 2}},
-    {x: s.t, y: s.value, name: 'Drug value', line: {color: '#f87171', width: 2}}
+    {x: s.t, y: s.cyto, name: 'Cytoplasmic DA', line: {color: '#60a5fa', width: 2.2}, fill: 'tozeroy', fillcolor: 'rgba(96,165,250,0.08)'},
+    {x: s.t, y: s.temp.map(T => (T-37)*0.8), name: 'ΔT (scaled)', line: {color: '#fb923c', width: 2.2}, fill: 'tozeroy', fillcolor: 'rgba(251,146,60,0.06)'},
+    {x: s.t, y: s.lc, name: 'LC gain', line: {color: '#a78bfa', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(167,139,250,0.05)'},
+    {x: s.t, y: s.value, name: 'Drug value', line: {color: '#f87171', width: 2}, fill: 'tozeroy', fillcolor: 'rgba(248,113,113,0.05)'}
   ];
   const layout = {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {family: 'IBM Plex Sans', color: getComputedStyle(document.body).color},
-    margin: {t: 30, r: 20, b: 50, l: 55},
-    legend: {orientation: 'h', y: 1.05, x: 0.5, xanchor: 'center'},
-    xaxis: {title: 'Time (h)', gridcolor: 'rgba(128,128,128,0.12)', zeroline: false},
-    yaxis: {title: 'Relative units', gridcolor: 'rgba(128,128,128,0.12)', zeroline: false},
+    margin: {t: 20, r: 20, b: 45, l: 50},
+    legend: {orientation: 'h', y: 1.02, x: 0.5, xanchor: 'center', font: {size: 11}},
+    xaxis: {title: 'Time (h)', gridcolor: 'rgba(128,128,128,0.1)', zeroline: false},
+    yaxis: {title: 'Relative', gridcolor: 'rgba(128,128,128,0.1)', zeroline: false},
     hovermode: 'x unified'
   };
   Plotly.react('plot', traces, layout, {responsive: true, displayModeBar: false});
