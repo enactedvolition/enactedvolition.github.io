@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interpretability audit</title>
+<meta name="description" content="Three days, fixed scope: a written report on whether an SAE, activation-patching or lens pipeline measures what you think it measures.">
+<link rel="canonical" href="https://enactedvolition.github.io/audit.html">
+
+<link rel="icon" href="/assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="theme-color" content="#edf6fe" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a122a" media="(prefers-color-scheme: dark)">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enacted Volition Research">
+<meta property="og:title" content="Interpretability audit">
+<meta property="og:description" content="Three days, fixed scope: does your SAE, patching or lens pipeline measure what you think it measures?">
+<meta property="og:url" content="https://enactedvolition.github.io/audit.html">
+<meta property="og:image" content="https://enactedvolition.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Enacted Volition Research — instruments for systems that will not hold still.">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/assets/fiber.css">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .terms{display:grid;gap:18px;margin:32px 0;grid-template-columns:1fr}
+  @media(min-width:900px){.terms{grid-template-columns:repeat(3,1fr)}}
+  .term{border:1px solid var(--border);padding:24px;background:var(--surface-0)}
+  .term dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)}
+  .term dd{margin:6px 0 0;font-family:var(--mono);font-size:18px;color:var(--fg-1)}
+  .notes{font-size:14px;color:var(--fg-2)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="glyph"></span>Enacted Volition Research</a>
+    <nav class="top-nav">
+      <a href="/#research">Research</a>
+      <a href="/#instruments">Instruments</a>
+      <a href="/work.html" aria-current="page">Work with me</a>
+      <a href="/#contact">Contact</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="eyebrow">Work with me · fixed scope</div>
+    <h1>Interpretability audit</h1>
+    <p>
+      Does your SAE, activation-patching or lens pipeline measure what you
+      think it measures? I read it, run it, and tell you in writing.
+    </p>
+
+    <dl class="terms">
+      <div class="term"><dt>Duration</dt><dd>Three days</dd></div>
+      <div class="term"><dt>Price</dt><dd>$3,000 – $4,500</dd></div>
+      <div class="term"><dt>Scope</dt><dd>One pipeline, fixed</dd></div>
+    </dl>
+
+    <section aria-labelledby="why-h">
+      <h2 id="why-h">Why this check exists</h2>
+      <p>
+        I found this failure in my own tool, Mottled, and measured it across
+        five prompts. Public GPT-2 SAEs are trained on TransformerLens-processed
+        residuals, and TransformerLens 4.4 does not process weights by default.
+        On a default capture, jbloom's layer-8 SAE reconstructs layer 8 with
+        43–349% error instead of 20–35%. Nothing crashes. The features it
+        returns are extrapolation.
+        <a href="https://github.com/enactedvolition/mottled/blob/main/docs/overview.md">The write-up, with a repro</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="get-h">
+      <h2 id="get-h">What you get</h2>
+      <p>A written report covering three things:</p>
+      <ul>
+        <li>Whether your pipeline measures what you think it measures.</li>
+        <li>The specific defaults that would break it: preprocessing, hook
+          points, normalisation, tokenisation, library versions.</li>
+        <li>The controls that would catch each one, so you can keep running
+          them after I leave.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="not-h">
+      <h2 id="not-h">What it is not</h2>
+      <ul>
+        <li>Not a retainer. It ends with the report.</li>
+        <li>Not a build. I do not write your pipeline or fix it for you.</li>
+        <li>Not peer review. It checks measurement, not whether your
+          research question is worth asking.</li>
+      </ul>
+      <p class="notes">
+        I do not guarantee a result: "it measures what you think" is a possible
+        finding. The <a href="/terms.html">terms</a> apply. Larger engagements
+        are on <a href="/work.html">Work with me</a>.
+      </p>
+    </section>
+
+    <div class="actions">
+      <a class="btn primary" href="mailto:robolution789@gmail.com?subject=Interpretability%20audit&amp;body=Scope%3A%20%0ARepo%3A%20%0ADeadline%3A%20">Request an audit</a>
+      <a class="btn" href="/#evidence">Read the evidence first</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="who">Enacted Volition Research · latent dynamics, artificial and biological</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/work.html">Work with me</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/portfolio/">Portfolio</a>
+      <a href="https://github.com/enactedvolition">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -307,6 +307,20 @@ footer nav a:hover{color:var(--accent)}
   <div class="wrap hero">
     <div class="eyebrow">Evelyn Campbell · Independent research engineer</div>
     <h1>Making hidden dynamics <em>inspectable.</em></h1>
+    <p class="lede">
+      I build open research instruments for investigating transformer state trajectories,
+      causal interventions, and the limitations of visualizing high-dimensional systems.
+      <strong>Mottled</strong> is my flagship: a capture-and-viewer pipeline that makes model
+      states explorable while reporting what each projection loses.
+    </p>
+    <p class="lede">
+      It is for researchers who already run activation patching, SAEs or logit lenses
+      and want to see where a prompt's states go before deciding what to test.
+    </p>
+    <p class="form-note" style="margin-top:18px">
+      Enacted Volition is an independent, self-funded research practice.
+      Code, checks, limitations, and contrary results are published alongside the work.
+    </p>
     <div class="metrics" aria-label="Quantitative evidence snapshot">
       <article class="metric" data-evidence-id="identity">
         <div class="v">0.0000</div>
@@ -327,18 +341,7 @@ footer nav a:hover{color:var(--accent)}
         <a class="metric-source" href="https://enactedvolition.github.io/mottled/viewer/?file=samples/self-portrait.mtj">Source and limitations ↗</a>
       </article>
     </div>
-    <p class="form-note" style="margin-top:12px">Reported measurements, not three independently replicated discoveries. Missing sample counts, intervals or baselines appear in <a href="#evidence">the evidence ledger</a> and <a href="data/evidence.json">machine-readable records</a>.</p>
 
-    <p class="lede">
-      I build open research instruments for investigating transformer state trajectories,
-      causal interventions, and the limitations of visualizing high-dimensional systems.
-      <strong>Mottled</strong> is my flagship: a capture-and-viewer pipeline that makes model
-      states explorable while reporting what each projection loses.
-    </p>
-    <p class="form-note" style="margin-top:18px">
-      Enacted Volition is an independent, self-funded research practice.
-      Code, checks, limitations, and contrary results are published alongside the work.
-    </p>
     <div class="cta-row">
       <a class="btn primary ext" href="https://enactedvolition.github.io/mottled/viewer/?file=samples/self-portrait.mtj">Explore a Mottled sample</a>
       <a class="btn" href="#evidence">Examine the evidence</a>
@@ -584,6 +587,7 @@ footer nav a:hover{color:var(--accent)}
         Findings, computational checks, external-agent studies, and exploratory observations
         are distinguished here. Follow the links to examine scope, controls, and provenance.
       </p>
+    <p class="form-note" style="margin-top:12px">Reported measurements, not three independently replicated discoveries. Missing sample counts, intervals or baselines appear in the ledger below and <a href="data/evidence.json">machine-readable records</a>.</p>
     <div class="table-scroll ledger" style="margin-top:36px">
       <table>
         <thead><tr><th>Claim</th><th>Evidence status</th><th>Measurement, comparator and uncertainty</th><th>Source</th></tr></thead>
